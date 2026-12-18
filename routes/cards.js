@@ -79,19 +79,18 @@ router.post('/cards', wrap(async (req, res) => {
   if (form.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(form.deadline)) errors.push('Дедлайн указан в неверном формате.');
   if (errors.length) return renderForm(res, form, errors, 422);
 
-  // Функция 3. Отказ: колонка уже заполнена до WIP-лимита — отказ тоже пишется в базу
-  if (column.full) {
-    await db.addRefusal({ who: 'Менеджер проекта (продюсер)', title: form.title, columnId: column.id, count: column.count, wip: column.wip });
-    return res.redirect(303, '/wip-exceeded');
-  }
-
-  const id = await db.addCard(form);
+  const {id, refusal} = await db.submit(form);
+  if (refusal) return res.redirect(303, '/wip-exceeded?id=' + refusal);
   res.redirect(303, `/cards/${id}?created=1`);
+}));
+
+router.get('/status', wrap(async (req,res) => {
+  res.render('status', {title:'Состояние системы', event:await db.status(), fmtTime});
 }));
 
 // Страница отказа: кто пытался, что и почему система не приняла
 router.get('/wip-exceeded', wrap(async (req, res) => {
-  let refusal = await db.getLastRefusal();
+  let refusal = await db.getLastRefusal(/^[1-9][0-9]{0,8}$/.test(req.query.id) ? Number(req.query.id) : null);
   let example = false;
   if (refusal) {
     refusal.at = fmtTime(refusal.at);

@@ -80,6 +80,11 @@ CREATE TABLE IF NOT EXISTS wip_refusals (
   wip_limit    INTEGER NOT NULL,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS wip_events (
+ id SERIAL PRIMARY KEY,
+ refusal_id INTEGER NOT NULL UNIQUE REFERENCES wip_refusals(id) ON DELETE CASCADE,
+ observed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+);
 `;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -144,32 +149,53 @@ async function getCard(id) {
   return rows[0] || null;
 }
 
-async function addCard(form) {
-  const { rows } = await pool.query(
-    `INSERT INTO cards (title, description, column_id, assignee_id, priority, deadline)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [form.title, form.description, form.column, form.assigneeId, form.priority, form.deadline || null],
-  );
-  return rows[0].id;
+
+async function submit(form) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [col] } = await client.query('SELECT wip_limit FROM board_columns WHERE id=$1 FOR UPDATE', [form.column]);
+    const { rows: [row] } = await client.query('SELECT count(*)::int AS n FROM cards WHERE column_id=$1', [form.column]);
+    let result;
+    if (col.wip_limit !== null && row.n >= col.wip_limit) {
+      const event = await client.query(`WITH denied AS (
+        INSERT INTO wip_refusals (attempted_by,card_title,column_id,cards_count,wip_limit)
+        VALUES ('Менеджер проекта (продюсер)',$1,$2,$3,$4) RETURNING id
+      ) INSERT INTO wip_events(refusal_id) SELECT id FROM denied RETURNING refusal_id`,
+      [form.title,form.column,row.n,col.wip_limit]);
+      result = {refusal: event.rows[0].refusal_id};
+    } else {
+      const card = await client.query(`INSERT INTO cards (title, description, column_id, assignee_id, priority, deadline)
+        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        [form.title, form.description, form.column, form.assigneeId, form.priority, form.deadline || null]);
+      result = {id: card.rows[0].id};
+    }
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally { client.release(); }
 }
 
-async function addRefusal(r) {
-  await pool.query(
-    'INSERT INTO wip_refusals (attempted_by, card_title, column_id, cards_count, wip_limit) VALUES ($1, $2, $3, $4, $5)',
-    [r.who, r.title, r.columnId, r.count, r.wip],
-  );
+async function status() {
+  const {rows} = await pool.query(`SELECT e.refusal_id, e.observed_at, r.card_title, b.title,
+    r.cards_count, r.wip_limit, count(*) OVER () AS total FROM wip_events e
+    JOIN wip_refusals r ON r.id=e.refusal_id JOIN board_columns b ON b.id=r.column_id
+    ORDER BY e.id DESC LIMIT 1`);
+  return rows[0];
 }
 
-async function getLastRefusal() {
+async function getLastRefusal(id) {
   const { rows } = await pool.query(`
     SELECT r.attempted_by AS who, r.card_title AS title, b.title AS column,
            r.cards_count AS count, r.wip_limit AS wip, r.created_at AS at
     FROM wip_refusals r JOIN board_columns b ON b.id = r.column_id
-    ORDER BY r.id DESC LIMIT 1`);
+    WHERE ($1::integer IS NULL OR r.id=$1) ORDER BY r.id DESC LIMIT 1`, [id]);
   return rows[0] || null;
 }
 
 module.exports = {
   APP, priorities, pool, init,
-  getColumns, getColumn, getMembers, getCards, getCard, addCard, addRefusal, getLastRefusal,
+  getColumns, getColumn, getMembers, getCards, getCard, submit, status, getLastRefusal,
 };

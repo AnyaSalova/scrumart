@@ -1,6 +1,6 @@
 {
   "name": "scrumart",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "ScrumArt — веб-сервис управления проектами для небольших студий видеопродакшена",
   "main": "server.js",
   "private": true,
