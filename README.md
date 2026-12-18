@@ -11,7 +11,9 @@
 
 ## Запуск
 
-Проверка только на одноразовом стенде. После первого запуска создайте карточку. До обновления остановите app командой `docker compose stop app`, после переключения на lab6 выполните `docker compose run --rm backup` и сохраните backup/app.sql отдельно. После второго запуска сверьте проект. Последний блок снимает новую копию и удаляет тестовый том вместе с данными, затем восстанавливает его из этой копии.
+Проверка только на одноразовом стенде. После первого запуска создайте карточку. До обновления остановите app командой `docker compose stop app`, после переключения на lab6 выполните `docker compose run --rm backup` и сохраните backup/app.sql отдельно, как показано ниже. После второго запуска сверьте проект. Последний блок снимает новую копию и удаляет тестовый том вместе с данными, затем восстанавливает его из этой копии.
+
+Из распакованного архива на свободном порту 8080, в новом проекте studio6. Выполните команды от docker load. После проверки остановите проект командой `docker compose -p studio6 down`. Для следующих запусков в этой папке указывайте то же имя проекта через -p.
 
 ```text
 Репозиторий: https://github.com/AnyaSalova/scrumart
@@ -20,18 +22,22 @@ Pull Request: не опубликован
 Образ: annasal/mispisit-lab1:0.0.6
 Адрес: http://localhost:8080
 
-git clone -b lab5 https://github.com/AnyaSalova/scrumart
-cd scrumart
-docker compose up -d
+docker load -i scrumart-images.tar
+git clone -b lab5 scrumart.bundle studio6
+cd studio6
+docker compose -p studio6 up -d
 
+docker compose -p studio6 stop app
 git checkout lab6
-docker compose up -d
+docker compose -p studio6 run --rm backup
+cp backup/app.sql before.sql
+docker compose -p studio6 up -d
 
-docker compose run --rm backup
-docker compose down -v
-docker compose up -d db
-docker compose run --rm restore
-docker compose up -d
+docker compose -p studio6 run --rm backup
+docker compose -p studio6 down -v
+docker compose -p studio6 up -d db
+docker compose -p studio6 run --rm restore
+docker compose -p studio6 up -d
 ```
 
 После запуска откройте http://localhost:8080 — в шапке версия 0.0.6, на чистом томе доска пустая, схему обновляет Knex.
