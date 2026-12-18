@@ -6,20 +6,19 @@
 ## Правила
 Нужны название, исполнитель, стадия и приоритет. Проект до 80 символов, по умолчанию «Без проекта». Срок и описание необязательны. Бриф вмещает три задачи, следующие четыре стадии по две, «Готово» без лимита. При переполнении автор видит причину, а команда может открыть «Состояние». Фильтр скрывает чужие карточки, загрузка остаётся общей.
 ## Быстрая установка
-Нужны Docker с Compose v2 и свободный порт 8080. До публикации используйте локальную копию из комплекта и загрузите образы по инструкции в архиве.
-Из распакованного архива на свободном порту 8080, в новом проекте studio7. Выполните команды от docker load. После проверки остановите проект командой `docker compose -p studio7 down`. Для следующих запусков в этой папке указывайте то же имя проекта через -p.
+
+Нужны Git, Docker Compose v2 и свободный порт 8080. Выполните команды начиная с git clone в каталоге, где ещё нет папки scrumart. Для проверки с пустой базой используйте чистый стенд без тома mispisit-salova_dbdata.
 
 ```text
 Репозиторий: https://github.com/AnyaSalova/scrumart
 Ветка: lab7
-Pull Request: не опубликован
+Pull Request: https://github.com/AnyaSalova/scrumart/pull/7
 Образ: annasal/mispisit-lab1:0.0.7
 Адрес: http://localhost:8080
 
-docker load -i scrumart-images.tar
-git clone -b lab7 scrumart.bundle studio7
-cd studio7
-docker compose -p studio7 up -d
+git clone -b lab7 https://github.com/AnyaSalova/scrumart
+cd scrumart
+docker compose up -d
 ```
 Откройте http://localhost:8080. Остановка с сохранением данных — `docker compose down`.
 ## Стек и компоненты
@@ -34,3 +33,6 @@ backup и restore | PostgreSQL 16 | pg_dump и psql
 Одна студия, фиксированный справочник, нет входа и проверки ролей, перемещения и удаления карточек. Страница состояния обновляется при открытии. Только учебные данные, локальный запуск.
 ## Документация
 [Работа с доской](docs/user-guide.md) · [Эксплуатация](docs/operations.md) · [Разработка](docs/development.md) · [Проверка](docs/testing.md) · [Развитие](docs/issues.md) · [Участие](CONTRIBUTING.md) · [Правила для агентов](AGENTS.md) · [Версии](CHANGELOG.md) · [MIT](LICENSE)
+
+## Задачи на развитие
+[Доступ заказчика](https://github.com/AnyaSalova/scrumart/issues/8) · [Перенос между стадиями](https://github.com/AnyaSalova/scrumart/issues/9)
