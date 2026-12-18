@@ -5,21 +5,36 @@
 
 Платформа: Node.js 20, фреймворк Express 4.21.2, шаблонизатор EJS 3.1.10. Данные Kanban-доски хранятся в PostgreSQL 16 — отдельный сервис `db` рядом с приложением. Драйвер базы — `pg` 8.16.3. Оформление — Bootstrap 5.3.3 и Bootstrap Icons 1.11.3, файлы библиотеки лежат в образе (ставятся из `package.json`), страницы не ходят на внешние CDN.
 
+## Проект и резервная копия
+
+Укажите проект в форме. Пустое поле и старые карточки получают значение «Без проекта». Схему обновляют две миграции Knex 3.1.0. [История версий](CHANGELOG.md).
+
 ## Запуск
+
+Проверка только на одноразовом стенде. После первого запуска создайте карточку. До обновления остановите app командой `docker compose stop app`, после переключения на lab6 выполните `docker compose run --rm backup` и сохраните backup/app.sql отдельно. После второго запуска сверьте проект. Последний блок снимает новую копию и удаляет тестовый том вместе с данными, затем восстанавливает его из этой копии.
 
 ```text
 Репозиторий: https://github.com/AnyaSalova/scrumart
-Ветка: lab5
+Ветка: lab6
 Pull Request: не опубликован
-Образ: annasal/mispisit-lab1:0.0.5
+Образ: annasal/mispisit-lab1:0.0.6
 Адрес: http://localhost:8080
 
 git clone -b lab5 https://github.com/AnyaSalova/scrumart
 cd scrumart
 docker compose up -d
+
+git checkout lab6
+docker compose up -d
+
+docker compose run --rm backup
+docker compose down -v
+docker compose up -d db
+docker compose run --rm restore
+docker compose up -d
 ```
 
-После запуска откройте http://localhost:8080 — в шапке версия 0.0.5, доска пустая, таблицы приложение создаёт само.
+После запуска откройте http://localhost:8080 — в шапке версия 0.0.6, на чистом томе доска пустая, схему обновляет Knex.
 
 Проверка сохранности (без флага `-v`, том `dbdata` остаётся):
 
@@ -32,7 +47,7 @@ docker compose up -d
 
 | Адрес | Что показывает |
 |---|---|
-| `/` | Главная: название, версия 0.0.5, переход к действиям |
+| `/` | Главная: название, версия 0.0.6, переход к действиям |
 | `/board` | Kanban-доска: карточки из базы по стадиям, WIP-лимиты |
 | `/cards/new` | Форма создания карточки (запись в таблицу `cards`) |
 | `/cards/1` | Карточка одной задачи |
@@ -52,7 +67,7 @@ docker compose up -d
 ## Сборка образа (для автора)
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t annasal/mispisit-lab1:0.0.5 --push .
+docker buildx build --platform linux/amd64,linux/arm64 -t annasal/mispisit-lab1:0.0.6 --push .
 ```
 
 ## Интерфейс (ЛР4)

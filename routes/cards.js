@@ -60,6 +60,7 @@ router.get('/cards/:id', wrap(async (req, res) => {
 // Функция 1. Изменение данных: создание карточки в базе
 router.post('/cards', wrap(async (req, res) => {
   const form = {
+    project: String(req.body.project || '').trim() || 'Без проекта',
     title: (req.body.title || '').trim(),
     assigneeId: Number(req.body.assigneeId) || null,
     column: req.body.column,
@@ -72,6 +73,7 @@ router.post('/cards', wrap(async (req, res) => {
 
   // Ошибочный ввод — форма показывается снова с текстом ошибок
   const errors = [];
+  if (form.project.length > 80) errors.push('Название проекта длиннее 80 символов.');
   if (!form.title) errors.push('Название задачи не заполнено.');
   if (!column) errors.push('Выбрана несуществующая колонка.');
   if (!members.some((m) => m.id === form.assigneeId)) errors.push('Исполнитель не выбран.');

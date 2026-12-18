@@ -2,7 +2,7 @@ name: mispisit-salova
 
 services:
   app:
-    image: annasal/mispisit-lab1:0.0.5
+    image: annasal/mispisit-lab1:0.0.6
     ports:
       - "8080:8080"
     environment:
@@ -25,6 +25,18 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+
+  backup: &tools
+    image: postgres:16
+    profiles: [tools]
+    environment: {PGPASSWORD: app}
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: ["./backup:/backup"]
+    command: pg_dump -h db -U app -d app --clean --if-exists -f /backup/app.sql
+  restore:
+    <<: *tools
+    command: psql -h db -U app -d app -1 -v ON_ERROR_STOP=1 -f /backup/app.sql
 
 volumes:
   dbdata:
