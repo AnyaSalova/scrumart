@@ -11,33 +11,32 @@
 
 ## Запуск
 
-Проверка только на одноразовом стенде. После первого запуска создайте карточку. До обновления остановите app командой `docker compose stop app`, после переключения на lab6 выполните `docker compose run --rm backup` и сохраните backup/app.sql отдельно, как показано ниже. После второго запуска сверьте проект. Последний блок снимает новую копию и удаляет тестовый том вместе с данными, затем восстанавливает его из этой копии.
+Нужны Git, Docker Compose v2 и свободный порт 8080. Выполните команды начиная с git clone в каталоге, где ещё нет папки scrumart. Для проверки с пустой базой используйте чистый стенд без тома mispisit-salova_dbdata.
 
-Из распакованного архива на свободном порту 8080, в новом проекте studio6. Выполните команды от docker load. После проверки остановите проект командой `docker compose -p studio6 down`. Для следующих запусков в этой папке указывайте то же имя проекта через -p.
+Только для одноразового стенда. После первого запуска создайте карточку. Во втором блоке сохраните копию до миграции вне репозитория в свободный файл ../before.sql. Проверьте проект старой карточки после обновления. В последнем блоке команда down -v удаляет тестовый том. Выполняйте её только после успешного backup и проверки файла backup/app.sql.
 
 ```text
 Репозиторий: https://github.com/AnyaSalova/scrumart
 Ветка: lab6
-Pull Request: не опубликован
+Pull Request: https://github.com/AnyaSalova/scrumart/pull/6
 Образ: annasal/mispisit-lab1:0.0.6
 Адрес: http://localhost:8080
 
-docker load -i scrumart-images.tar
-git clone -b lab5 scrumart.bundle studio6
-cd studio6
-docker compose -p studio6 up -d
+git clone -b lab5 https://github.com/AnyaSalova/scrumart
+cd scrumart
+docker compose up -d
 
-docker compose -p studio6 stop app
+docker compose stop app
 git checkout lab6
-docker compose -p studio6 run --rm backup
-cp backup/app.sql before.sql
-docker compose -p studio6 up -d
+docker compose run --rm backup
+cp backup/app.sql ../before.sql
+docker compose up -d
 
-docker compose -p studio6 run --rm backup
-docker compose -p studio6 down -v
-docker compose -p studio6 up -d db
-docker compose -p studio6 run --rm restore
-docker compose -p studio6 up -d
+docker compose run --rm backup
+docker compose down -v
+docker compose up -d db
+docker compose run --rm restore
+docker compose up -d
 ```
 
 После запуска откройте http://localhost:8080 — в шапке версия 0.0.6, на чистом томе доска пустая, схему обновляет Knex.
@@ -61,6 +60,9 @@ docker compose up -d
 
 Как увидеть отказ: создайте две карточки в колонке «Монтаж» (WIP-лимит 2), затем третью туда же.
 
+## Правила
+Введите название, выберите исполнителя, колонку и приоритет. Бриф вмещает три карточки, стадии от сценария до согласования по две. У «Готово» нет лимита. При превышении лимита карточка не создаётся, а отказ появляется на странице [/status](http://localhost:8080/status).
+
 ## Хранение
 
 | Таблица | Что хранит |
@@ -69,11 +71,12 @@ docker compose up -d
 | `users` | Пользователи — исполнители карточек: имя и роль (создаются вместе со схемой) |
 | `cards` | Карточки задач, ссылаются на стадию и исполнителя |
 | `wip_refusals` | Отказы по WIP-лимиту для страницы `/wip-exceeded` |
+| `wip_events` | Время события и ссылка на отказ |
 
 ## Сборка образа (для автора)
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t annasal/mispisit-lab1:0.0.6 --push .
+docker buildx build --platform linux/amd64 -t scrumart-dev:local --load .
 ```
 
 ## Интерфейс (ЛР4)
