@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="mx-auto" style="max-width:850px">
+<h1 class="h3 mb-3">Состояние системы</h1>
+<div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i>Приложение отвечает · PostgreSQL доступна</div>
+<section class="card border-0 shadow-sm p-4">
+<div class="d-flex justify-content-between"><h2 class="h5">Последний отказ по WIP-лимиту</h2>
+<span class="text-secondary">Всего отказов с начала наблюдения · <%= event ? event.total : 0 %></span></div>
+<% if (event) { %>
+<div class="fs-4 fw-bold mt-2"><%= event.card_title %></div>
+<p class="mb-2">Колонка «<%= event.title %>» заполнена · <b class="text-danger"><%= event.cards_count %> из <%= event.wip_limit %></b>. Карточка не создана.</p>
+<div><a href="/wip-exceeded?id=<%= event.refusal_id %>">Отказ №<%= event.refusal_id %></a> · <%= fmtTime(event.observed_at) %> (Ульяновск)</div>
+<% } else { %><p class="mt-2 mb-0 text-secondary">С начала наблюдения отказов не было.</p><% } %>
+</section></div>
+<%- include('partials/footer') %>
