@@ -7,6 +7,8 @@
 
 ## Запуск
 
+Из распакованного архива на свободном порту 8080, в новом проекте studio5. Выполните команды от docker load. После проверки остановите проект командой `docker compose -p studio5 down`. Для следующих запусков в этой папке указывайте то же имя проекта через -p.
+
 ```text
 Репозиторий: https://github.com/AnyaSalova/scrumart
 Ветка: lab5
@@ -14,9 +16,10 @@ Pull Request: не опубликован
 Образ: annasal/mispisit-lab1:0.0.5
 Адрес: http://localhost:8080
 
-git clone -b lab5 https://github.com/AnyaSalova/scrumart
-cd scrumart
-docker compose up -d
+docker load -i scrumart-images.tar
+git clone -b lab5 scrumart.bundle studio5
+cd studio5
+docker compose -p studio5 up -d
 ```
 
 После запуска откройте http://localhost:8080 — в шапке версия 0.0.5, доска пустая, таблицы приложение создаёт само.
