@@ -1,0 +1,8 @@
+node_modules
+.git
+*.docx
+*.pdf
+~$*
+screenshot.png
+
+backup/
