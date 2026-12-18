@@ -7,19 +7,18 @@
 
 ## Запуск
 
-Из распакованного архива на свободном порту 8080, в новом проекте studio5. Выполните команды от docker load. После проверки остановите проект командой `docker compose -p studio5 down`. Для следующих запусков в этой папке указывайте то же имя проекта через -p.
+Нужны Git, Docker Compose v2 и свободный порт 8080. Выполните команды начиная с git clone в каталоге, где ещё нет папки scrumart. Для проверки с пустой базой используйте чистый стенд без тома mispisit-salova_dbdata.
 
 ```text
 Репозиторий: https://github.com/AnyaSalova/scrumart
 Ветка: lab5
-Pull Request: не опубликован
+Pull Request: https://github.com/AnyaSalova/scrumart/pull/5
 Образ: annasal/mispisit-lab1:0.0.5
 Адрес: http://localhost:8080
 
-docker load -i scrumart-images.tar
-git clone -b lab5 scrumart.bundle studio5
-cd studio5
-docker compose -p studio5 up -d
+git clone -b lab5 https://github.com/AnyaSalova/scrumart
+cd scrumart
+docker compose up -d
 ```
 
 После запуска откройте http://localhost:8080 — в шапке версия 0.0.5, доска пустая, таблицы приложение создаёт само.
@@ -43,6 +42,9 @@ docker compose up -d
 
 Как увидеть отказ: создайте две карточки в колонке «Монтаж» (WIP-лимит 2), затем третью туда же.
 
+## Правила
+Введите название, выберите исполнителя, колонку и приоритет. Бриф вмещает три карточки, стадии от сценария до согласования по две. У «Готово» нет лимита. При превышении лимита карточка не создаётся, а отказ появляется на странице [/status](http://localhost:8080/status).
+
 ## Хранение
 
 | Таблица | Что хранит |
@@ -51,11 +53,12 @@ docker compose up -d
 | `users` | Пользователи — исполнители карточек: имя и роль (создаются вместе со схемой) |
 | `cards` | Карточки задач, ссылаются на стадию и исполнителя |
 | `wip_refusals` | Отказы по WIP-лимиту для страницы `/wip-exceeded` |
+| `wip_events` | Время события и ссылка на отказ |
 
 ## Сборка образа (для автора)
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t annasal/mispisit-lab1:0.0.5 --push .
+docker buildx build --platform linux/amd64 -t scrumart-dev:local --load .
 ```
 
 ## Интерфейс (ЛР4)
