@@ -27,8 +27,11 @@ router.get('/', wrap(async (req, res) => {
 // Функция 2. Просмотр: Kanban-доска со всеми колонками и WIP-лимитами
 router.get('/board', wrap(async (req, res) => {
   const [columns, cards] = await Promise.all([db.getColumns(), db.getCards()]);
-  const view = columns.map((col) => ({ ...col, cards: cards.filter((c) => c.column === col.id) }));
-  res.render('board', { title: 'Kanban-доска', columns: view, total: cards.length });
+  const members = await db.getMembers();
+  const member = members.find(m => String(m.id) === req.query.member);
+  const visible = member ? cards.filter(c => c.assigneeId === member.id) : cards;
+  const view = columns.map((col) => ({ ...col, cards: visible.filter((c) => c.column === col.id) }));
+  res.render('board', { title: 'Kanban-доска', columns: view, members, member, shown:visible.length, total: cards.length });
 }));
 
 async function renderForm(res, form, errors, status = 200) {
